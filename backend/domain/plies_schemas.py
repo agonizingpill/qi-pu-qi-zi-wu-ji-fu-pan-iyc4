@@ -7,9 +7,15 @@ class AttachPly(BaseModel):
     code: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=160)]
     game: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=160)]
     number: int
-    gap: FiniteFloat
+    clock_reading: FiniteFloat | None = None
     capture_claim: int
     repeat_move: bool
+
+
+class CorrectClock(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    code: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=160)]
+    clock_reading: FiniteFloat
 
 
 class VerifyReplay(BaseModel):

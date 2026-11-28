@@ -5,7 +5,7 @@
   "title": "手次原件和实盘重放",
   "module": "棋钟与手次",
   "caption": "棋钟与手次",
-  "detail": "记录棋钟时间差、重复落点及提子数量。在棋盘上重放后记入提子见证。",
+  "detail": "棋钟员补抄自开赛累计秒数，相邻手读数差自动换算为差秒（首手从零点算）；缺读数的手与下一手标记待补，补读后一并恢复。",
   "path": "/plies",
   "columns": [
     {
@@ -21,8 +21,16 @@
       "label": "手次"
     },
     {
+      "name": "clock_reading",
+      "label": "累计棋钟秒"
+    },
+    {
       "name": "gap",
-      "label": "棋钟差秒"
+      "label": "相邻差秒"
+    },
+    {
+      "name": "clock_pending",
+      "label": "读数待补"
     },
     {
       "name": "capture_claim",
@@ -72,10 +80,11 @@
           "initial": 32
         },
         {
-          "name": "gap",
-          "label": "棋钟差秒",
+          "name": "clock_reading",
+          "label": "累计棋钟秒（留空待补）",
           "kind": "float",
-          "initial": 12
+          "optional": true,
+          "initial": null
         },
         {
           "name": "capture_claim",
@@ -90,12 +99,37 @@
           "initial": true
         }
       ],
-      "help": "手次以裁判席原件为准。",
+      "help": "登记自开赛起的累计秒数；差秒由相邻读数自动换算，首手从零算。读数未到时留空，该手与下一手待补。",
       "roles": [
         "operator",
         "reviewer"
       ],
       "success": "已写入"
+    },
+    {
+      "name": "correct_clock",
+      "label": "补抄/更正棋钟读数",
+      "path": "/plies/correct-clock",
+      "fields": [
+        {
+          "name": "code",
+          "label": "手次号",
+          "kind": "text",
+          "initial": "MV-33"
+        },
+        {
+          "name": "clock_reading",
+          "label": "累计棋钟秒",
+          "kind": "float",
+          "initial": 360
+        }
+      ],
+      "help": "晚到的棋钟记录补齐后，按最新读数重算整局差秒，缺读数涉及的两手一并恢复筛查。",
+      "roles": [
+        "operator",
+        "reviewer"
+      ],
+      "success": "已更正"
     },
     {
       "name": "verify_replay",

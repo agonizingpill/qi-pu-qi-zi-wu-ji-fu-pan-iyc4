@@ -7,7 +7,7 @@
 模拟客户为合川围棋裁判组。赛事对局、棋钟手次、误记嫌疑分类、裁判勘误；提子冲突未重放禁止锁定勘误。
 
 - 对局原件 `matches`，字段为 `white`（白方）、`black`（黑方）、`round_no`（轮次）、`open`（复核中）。模型约束位于 `backend/domain/matches_model.py`，规则位于 `matches_service.py`。
-- 棋钟与手次 `plies`，字段为 `game`（对局）、`number`（手次）、`gap`（棋钟差秒）、`capture_claim`（记录提子数）、`replayed`（重放提子数）、`repeat_move`（重复落点）、`witness`（已重放）、`adjudicated`（勘误后确认）。模型约束位于 `backend/domain/plies_model.py`，规则位于 `plies_service.py`。
+- 棋钟与手次 `plies`，字段为 `game`（对局）、`number`（手次）、`clock_reading`（棋钟员补抄的自开赛累计秒数，缺读数为空）、`gap`（相邻手读数差，首手从零算，自动派生）、`capture_claim`（记录提子数）、`replayed`（重放提子数）、`repeat_move`（重复落点）、`witness`（已重放）、`adjudicated`（勘误后确认）。缺读数的手与紧接的一手 `gap` 留空待补；晚到的读数经 `/plies/correct-clock` 补齐后按最新读数重算。模型约束位于 `backend/domain/plies_model.py`，规则位于 `plies_service.py`。
 - 嫌疑签条 `referee_flags`，字段为 `ply`（手次号）、`reason`（模型复核方向）、`holdout`（留出正确率）、`token`（计算号）。模型约束位于 `backend/domain/referee_flags_model.py`，规则位于 `referee_flags_service.py`。
 - 裁判勘误本 `errata`，字段为 `flag`（嫌疑签条）、`official`（签认提子数）、`corrigendum`（勘误说明）。模型约束位于 `backend/domain/errata_model.py`，规则位于 `errata_service.py`。
 
@@ -52,7 +52,7 @@ Compose 运行 Nginx、Python FastAPI、独立 Redis 消费进程、SQL 数据�
 | 业务任务 | FastAPI 路由 | 页面 |
 |---|---|---|
 | 对局原件 | `/matches` /matches/review-window | `frontend/src/pages/matches.js` |
-| 棋钟与手次 | `/plies` /plies/attach-ply，/plies/verify-replay | `frontend/src/pages/plies.js` |
+| 棋钟与手次 | `/plies` /plies/attach-ply，/plies/correct-clock，/plies/verify-replay | `frontend/src/pages/plies.js` |
 | 嫌疑签条 | `/referee_flags` /referee_flags/triage，/referee_flags/attach-flag | `frontend/src/pages/referee_flags.js` |
 | 裁判勘误本 | `/errata` /errata/issue-erratum | `frontend/src/pages/errata.js` |
 

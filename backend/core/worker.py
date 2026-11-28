@@ -7,6 +7,17 @@ from domain.learning import calculate
 
 pulse = Path('/tmp/compute-heartbeat')
 
+def recover_interrupted():
+    """筛查中断恢复：把处理中列表里残留的任务原样接回队列，接着算完。"""
+    recovered = 0
+    for raw in broker.lrange(f'{QUEUE}:processing', 0, -1):
+        with broker.pipeline() as pipe:
+            pipe.lpush(QUEUE, raw)
+            pipe.lrem(f'{QUEUE}:processing', 1, raw)
+            pipe.execute()
+        recovered += 1
+    return recovered
+
 def serve():
     while True:
         broker.ping()
@@ -30,9 +41,5 @@ def serve():
         pulse.touch()
 
 if __name__ == '__main__':
-    for raw in broker.lrange(f'{QUEUE}:processing', 0, -1):
-        with broker.pipeline() as pipe:
-            pipe.lpush(QUEUE, raw)
-            pipe.lrem(f'{QUEUE}:processing', 1, raw)
-            pipe.execute()
+    recover_interrupted()
     serve()
